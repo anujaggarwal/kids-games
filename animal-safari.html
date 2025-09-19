@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animal Safari Adventure - Fun Game for Kids!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB 0%, #90EE90 50%, #228B22 100%);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .score-board {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #228B22;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .animal {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s;
+            user-select: none;
+            font-size: 80px;
+        }
+
+        .animal:hover {
+            transform: scale(1.2);
+        }
+
+        .animal.clicked {
+            animation: bounce 0.6s ease-out;
+        }
+
+        @keyframes bounce {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.3) rotate(15deg); }
+            50% { transform: scale(1.1) rotate(-10deg); }
+            75% { transform: scale(1.2) rotate(5deg); }
+            100% { transform: scale(0) rotate(0deg); opacity: 0; }
+        }
+
+        .tree {
+            position: absolute;
+            font-size: 60px;
+            bottom: 20px;
+            animation: sway 3s ease-in-out infinite;
+        }
+
+        @keyframes sway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        .celebration {
+            position: absolute;
+            font-size: 36px;
+            font-weight: bold;
+            color: #FF69B4;
+            animation: celebrate 1.2s ease-out;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 0; }
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            color: #228B22;
+            text-align: center;
+            animation: bounce-text 2s infinite;
+        }
+
+        @keyframes bounce-text {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        .sound-effect {
+            position: absolute;
+            font-size: 24px;
+            animation: sound-pop 0.8s ease-out;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        @keyframes sound-pop {
+            0% { transform: scale(0); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(0.8); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Score board -->
+        <div class="score-board">
+            🏆 Animals Found: <span id="score">0</span>
+        </div>
+
+        <!-- Background trees -->
+        <div class="tree" style="left: 10%; bottom: 10px;">🌳</div>
+        <div class="tree" style="left: 85%; bottom: 15px;">🌲</div>
+        <div class="tree" style="left: 70%; bottom: 5px;">🌴</div>
+        <div class="tree" style="left: 25%; bottom: 20px;">🌳</div>
+
+        <!-- Instructions -->
+        <div class="instructions">
+            Find and click on the safari animals! 🦁🐘🦒
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        const scoreElement = document.getElementById('score');
+        const gameContainer = document.querySelector('.game-container');
+
+        // Safari animals - big and friendly for 4-year-olds
+        const safariAnimals = [
+            '🦁', '🐘', '🦒', '🦓', '🐯', '🦏', '🐆', '🦘', '🐨', '🐼'
+        ];
+
+        // Animal sounds as text
+        const animalSounds = [
+            'ROAR!', 'TRUMPET!', 'CHOMP!', 'GROWL!', 'PURR!', 'SNORT!',
+            'YIP!', 'BOUNCE!', 'CUDDLE!', 'MUNCH!'
+        ];
+
+        // Celebration words
+        const celebrationWords = [
+            'Found it!', 'Great job!', 'Super!', 'Amazing!', 'Awesome!', 'Well done!'
+        ];
+
+        function createAnimal() {
+            // Create new animal element
+            const animal = document.createElement('div');
+            animal.className = 'animal';
+
+            // Pick a random safari animal
+            const animalIndex = Math.floor(Math.random() * safariAnimals.length);
+            animal.innerHTML = safariAnimals[animalIndex];
+
+            // Random size - BIG for 4-year-old (80-120px)
+            animal.style.fontSize = Math.random() * 40 + 80 + 'px';
+
+            // Random position on screen (avoid edges)
+            animal.style.left = Math.random() * (window.innerWidth - 150) + 50 + 'px';
+            animal.style.top = Math.random() * (window.innerHeight - 200) + 50 + 'px';
+
+            // Click handler
+            animal.addEventListener('click', function() {
+                if (!animal.classList.contains('clicked')) {
+                    animal.classList.add('clicked');
+                    score++;
+                    scoreElement.textContent = score;
+
+                    // Show celebration and sound effect
+                    showCelebration(animal.style.left, animal.style.top);
+                    showSoundEffect(animal.style.left, animal.style.top, animalSounds[animalIndex]);
+
+                    // Remove animal after animation
+                    setTimeout(() => {
+                        if (animal.parentNode) {
+                            animal.parentNode.removeChild(animal);
+                        }
+                    }, 600);
+                }
+            });
+
+            gameContainer.appendChild(animal);
+
+            // Auto-remove animal after 8 seconds if not clicked (longer for 4-year-old)
+            setTimeout(() => {
+                if (animal.parentNode && !animal.classList.contains('clicked')) {
+                    animal.style.animation = 'fadeOut 1s ease-out';
+                    setTimeout(() => {
+                        if (animal.parentNode) {
+                            animal.parentNode.removeChild(animal);
+                        }
+                    }, 1000);
+                }
+            }, 8000);
+        }
+
+        function showCelebration(x, y) {
+            // Create celebration text
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = celebrationWords[Math.floor(Math.random() * celebrationWords.length)];
+            celebration.style.left = x;
+            celebration.style.top = y;
+            gameContainer.appendChild(celebration);
+
+            // Remove after animation
+            setTimeout(() => {
+                if (celebration.parentNode) {
+                    celebration.parentNode.removeChild(celebration);
+                }
+            }, 1200);
+        }
+
+        function showSoundEffect(x, y, sound) {
+            // Create sound effect text
+            const soundDiv = document.createElement('div');
+            soundDiv.className = 'sound-effect';
+            soundDiv.textContent = sound;
+            soundDiv.style.left = (parseInt(x) + 50) + 'px';
+            soundDiv.style.top = (parseInt(y) - 30) + 'px';
+            soundDiv.style.color = '#FF6347';
+            gameContainer.appendChild(soundDiv);
+
+            // Remove after animation
+            setTimeout(() => {
+                if (soundDiv.parentNode) {
+                    soundDiv.parentNode.removeChild(soundDiv);
+                }
+            }, 800);
+        }
+
+        function startGame() {
+            createAnimal();
+            // Wait 3-6 seconds before next animal (good pace for 4-year-old)
+            setTimeout(startGame, Math.random() * 3000 + 3000);
+        }
+
+        // Add fadeOut animation style
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeOut {
+                from { opacity: 1; transform: scale(1); }
+                to { opacity: 0; transform: scale(0.8); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Start the safari adventure!
+        setTimeout(startGame, 1500);
+
+        // Add some butterflies for extra fun
+        function createButterfly() {
+            const butterfly = document.createElement('div');
+            butterfly.innerHTML = '🦋';
+            butterfly.style.position = 'absolute';
+            butterfly.style.fontSize = '30px';
+            butterfly.style.left = Math.random() * window.innerWidth + 'px';
+            butterfly.style.top = Math.random() * (window.innerHeight / 2) + 'px';
+            butterfly.style.pointerEvents = 'none';
+            butterfly.style.animation = 'flutter 4s linear';
+
+            const flutterStyle = document.createElement('style');
+            flutterStyle.textContent = `
+                @keyframes flutter {
+                    0% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 0.7; }
+                    25% { transform: translateX(50px) translateY(-20px) rotate(10deg); }
+                    50% { transform: translateX(100px) translateY(10px) rotate(-5deg); }
+                    75% { transform: translateX(150px) translateY(-15px) rotate(8deg); }
+                    100% { transform: translateX(200px) translateY(5px) rotate(0deg); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(flutterStyle);
+
+            gameContainer.appendChild(butterfly);
+
+            setTimeout(() => {
+                if (butterfly.parentNode) {
+                    butterfly.parentNode.removeChild(butterfly);
+                }
+            }, 4000);
+        }
+
+        // Add butterflies occasionally
+        setInterval(createButterfly, 5000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Adventure - Fun Game for Kids!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98D8E8 50%, #B0E0E6 100%);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            cursor: crosshair;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .score-board {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #4169E1;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .cloud {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+
+        .cloud:hover {
+            transform: scale(1.1);
+        }
+
+        .cloud.clicked {
+            animation: pop 0.5s ease-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); opacity: 0.8; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .sun {
+            position: absolute;
+            top: 50px;
+            right: 50px;
+            width: 80px;
+            height: 80px;
+            background: #FFD700;
+            border-radius: 50%;
+            animation: glow 2s ease-in-out infinite alternate;
+            box-shadow: 0 0 20px #FFD700;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 20px #FFD700; }
+            to { box-shadow: 0 0 30px #FFA500; }
+        }
+
+        .celebration {
+            position: absolute;
+            font-size: 36px;
+            font-weight: bold;
+            color: #FF69B4;
+            animation: celebrate 1s ease-out;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 0; }
+        }
+
+        .instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            color: #4169E1;
+            text-align: center;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="score-board">
+            🌟 Score: <span id="score">0</span>
+        </div>
+
+        <div class="sun"></div>
+
+        <div class="instructions">
+            Click on the clouds to catch them! ☁️✨
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        const scoreElement = document.getElementById('score');
+        const gameContainer = document.querySelector('.game-container');
+
+        const cloudShapes = [
+            '☁️', '🌤️', '⛅', '🌥️'
+        ];
+
+        const celebrationWords = [
+            'Great!', 'Awesome!', 'Super!', 'Wow!', 'Amazing!', 'Fantastic!'
+        ];
+
+        function createCloud() {
+            // Create a new cloud element
+            const cloud = document.createElement('div');
+            cloud.className = 'cloud';
+
+            // Pick a random cloud emoji
+            cloud.innerHTML = cloudShapes[Math.floor(Math.random() * cloudShapes.length)];
+
+            // Make clouds BIG for 4-year-old (80-120px instead of 40-70px)
+            cloud.style.fontSize = Math.random() * 40 + 80 + 'px';
+
+            // Start cloud off-screen on the left
+            cloud.style.left = '-100px';
+
+            // Random height on screen
+            cloud.style.top = Math.random() * (window.innerHeight - 100) + 'px';
+
+            // SLOW speed for 4-year-old (0.5-1.5px per frame instead of 2-5px)
+            const speed = Math.random() * 1 + 0.5;
+            let position = -100; // Starting position
+
+            cloud.addEventListener('click', function() {
+                if (!cloud.classList.contains('clicked')) {
+                    cloud.classList.add('clicked');
+                    score++;
+                    scoreElement.textContent = score;
+                    showCelebration(cloud.style.left, cloud.style.top);
+
+                    setTimeout(() => {
+                        if (cloud.parentNode) {
+                            cloud.parentNode.removeChild(cloud);
+                        }
+                    }, 500);
+                }
+            });
+
+            gameContainer.appendChild(cloud);
+
+            function moveCloud() {
+                // Move cloud to the right by speed amount each frame
+                position += speed;
+                cloud.style.left = position + 'px';
+
+                // Remove cloud when it goes off-screen
+                if (position > window.innerWidth) {
+                    if (cloud.parentNode) {
+                        cloud.parentNode.removeChild(cloud);
+                    }
+                } else if (!cloud.classList.contains('clicked')) {
+                    // Keep moving if cloud hasn't been clicked
+                    requestAnimationFrame(moveCloud);
+                }
+            }
+
+            moveCloud();
+        }
+
+        function showCelebration(x, y) {
+            const celebration = document.createElement('div');
+            celebration.className = 'celebration';
+            celebration.textContent = celebrationWords[Math.floor(Math.random() * celebrationWords.length)];
+            celebration.style.left = x;
+            celebration.style.top = y;
+            gameContainer.appendChild(celebration);
+
+            setTimeout(() => {
+                if (celebration.parentNode) {
+                    celebration.parentNode.removeChild(celebration);
+                }
+            }, 1000);
+        }
+
+        function startGame() {
+            createCloud();
+            // Wait 2-5 seconds before next cloud (slower for 4-year-old)
+            setTimeout(startGame, Math.random() * 3000 + 2000);
+        }
+
+        // Start the game
+        setTimeout(startGame, 1000);
+
+        // Add some background sparkles
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.innerHTML = '✨';
+            sparkle.style.position = 'absolute';
+            sparkle.style.left = Math.random() * window.innerWidth + 'px';
+            sparkle.style.top = Math.random() * window.innerHeight + 'px';
+            sparkle.style.fontSize = '20px';
+            sparkle.style.opacity = '0.7';
+            sparkle.style.pointerEvents = 'none';
+            sparkle.style.animation = 'sparkle 3s linear';
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes sparkle {
+                    0% { opacity: 0; transform: scale(0); }
+                    50% { opacity: 0.7; transform: scale(1); }
+                    100% { opacity: 0; transform: scale(0); }
+                }
+            `;
+            document.head.appendChild(style);
+
+            gameContainer.appendChild(sparkle);
+
+            setTimeout(() => {
+                if (sparkle.parentNode) {
+                    sparkle.parentNode.removeChild(sparkle);
+                }
+            }, 3000);
+        }
+
+        setInterval(createSparkle, 2000);
+    </script>
+</body>
+</html>
